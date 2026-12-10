@@ -18,7 +18,7 @@
  static enum mt76_cipher_type
  mt7615_mac_get_cipher(int cipher)
  {
-@@ -989,6 +1000,10 @@ mt7615_mac_update_rate_desc(struct mt761
+@@ -1005,6 +1016,10 @@ mt7615_mac_update_rate_desc(struct mt761
  	if (probe_rate) {
  		sta->rateset[rateset].probe_rate = *probe_rate;
  		ref = &sta->rateset[rateset].probe_rate;
@@ -29,7 +29,7 @@
  	} else {
  		sta->rateset[rateset].probe_rate.idx = -1;
  		ref = &sta->rateset[rateset].rates[0];
-@@ -1007,7 +1022,7 @@ mt7615_mac_update_rate_desc(struct mt761
+@@ -1023,7 +1038,7 @@ mt7615_mac_update_rate_desc(struct mt761
  			rates[i].flags ^= IEEE80211_TX_RC_SHORT_GI;
  
  		if (dev->force_rate_retry_en)
@@ -38,7 +38,7 @@
  
  		for (j = 0; j < i; j++) {
  			if (rates[i].idx != rates[j].idx)
-@@ -1023,6 +1038,11 @@ mt7615_mac_update_rate_desc(struct mt761
+@@ -1039,6 +1054,11 @@ mt7615_mac_update_rate_desc(struct mt761
  
  			rates[i].idx--;
  		}
@@ -50,7 +50,7 @@
  	}
  
  	rd->val[0] = mt7615_mac_tx_rate_val(dev, mphy, &rates[0], stbc, &bw);
-@@ -1305,10 +1325,54 @@ int mt7615_mac_wtbl_set_key(struct mt761
+@@ -1321,10 +1341,54 @@ int mt7615_mac_wtbl_set_key(struct mt761
  	return err;
  }
  
@@ -106,7 +106,7 @@
  	struct mt7615_rate_set *rs;
  	struct mt76_phy *mphy;
  	int first_idx = 0, last_idx;
-@@ -1317,24 +1381,37 @@ static bool mt7615_fill_txs(struct mt761
+@@ -1333,24 +1397,37 @@ static bool mt7615_fill_txs(struct mt761
  	bool ampdu, cck = false;
  	bool rs_idx;
  	u32 rate_set_tsf;
@@ -156,7 +156,7 @@
  		return false;
  
  	if (!ack_timeout)
-@@ -1351,6 +1428,9 @@ static bool mt7615_fill_txs(struct mt761
+@@ -1367,6 +1444,9 @@ static bool mt7615_fill_txs(struct mt761
  
  	if (fixed_rate) {
  		info->status.rates[0].count = count;
@@ -166,7 +166,7 @@
  		i = 0;
  		goto out;
  	}
-@@ -1365,6 +1445,11 @@ static bool mt7615_fill_txs(struct mt761
+@@ -1381,6 +1461,11 @@ static bool mt7615_fill_txs(struct mt761
  		info->status.rates[0] = rs->probe_rate;
  		info->flags |= IEEE80211_TX_CTL_RATE_CTRL_PROBE;
  
@@ -178,7 +178,7 @@
  		spin_lock_bh(&dev->mt76.lock);
  		if (sta->rate_probe) {
  			struct mt7615_phy *phy = &dev->phy;
-@@ -1378,8 +1463,15 @@ static bool mt7615_fill_txs(struct mt761
+@@ -1394,8 +1479,15 @@ static bool mt7615_fill_txs(struct mt761
  	} else {
  		info->status.rates[0] = rs->rates[first_idx / 2];
  		info->flags &= ~IEEE80211_TX_CTL_RATE_CTRL_PROBE;
@@ -194,7 +194,7 @@
  
  	for (i = 0, idx = first_idx; count && idx <= last_idx; idx++) {
  		struct ieee80211_tx_rate *cur_rate;
-@@ -1391,6 +1483,7 @@ static bool mt7615_fill_txs(struct mt761
+@@ -1407,6 +1499,7 @@ static bool mt7615_fill_txs(struct mt761
  
  		if (idx && (cur_rate->idx != info->status.rates[i].idx ||
  			    cur_rate->flags != info->status.rates[i].flags)) {
@@ -202,7 +202,7 @@
  			i++;
  			if (i == ARRAY_SIZE(info->status.rates)) {
  				i--;
-@@ -1399,9 +1492,15 @@ static bool mt7615_fill_txs(struct mt761
+@@ -1415,9 +1508,15 @@ static bool mt7615_fill_txs(struct mt761
  
  			info->status.rates[i] = *cur_rate;
  			info->status.rates[i].count = 0;
@@ -219,7 +219,7 @@
  	}
  
  out:
-@@ -1412,10 +1511,6 @@ out:
+@@ -1428,10 +1527,6 @@ out:
  		cck = true;
  		fallthrough;
  	case MT_PHY_TYPE_OFDM:
@@ -230,7 +230,7 @@
  		if (mphy->chandef.chan->band == NL80211_BAND_5GHZ)
  			sband = &mphy->sband_5g.sband;
  		else
-@@ -1424,6 +1519,12 @@ out:
+@@ -1440,6 +1535,12 @@ out:
  		final_rate = mt76_get_rate(&dev->mt76, sband, final_rate,
  					   cck);
  		final_rate_flags = 0;
@@ -243,7 +243,7 @@
  		break;
  	case MT_PHY_TYPE_HT_GF:
  	case MT_PHY_TYPE_HT:
-@@ -1431,6 +1532,11 @@ out:
+@@ -1447,6 +1548,11 @@ out:
  		final_rate &= MT_TX_RATE_IDX;
  		if (final_rate > 31)
  			return false;
@@ -255,7 +255,7 @@
  		break;
  	case MT_PHY_TYPE_VHT:
  		final_nss = FIELD_GET(MT_TX_RATE_NSS, final_rate);
-@@ -1438,6 +1544,12 @@ out:
+@@ -1454,6 +1560,12 @@ out:
  		if ((final_rate & MT_TX_RATE_STBC) && final_nss)
  			final_nss--;
  
@@ -268,7 +268,7 @@
  		final_rate_flags |= IEEE80211_TX_RC_VHT_MCS;
  		final_rate = (final_rate & MT_TX_RATE_IDX) | (final_nss << 4);
  		break;
-@@ -1448,6 +1560,20 @@ out:
+@@ -1464,6 +1576,20 @@ out:
  	info->status.rates[i].idx = final_rate;
  	info->status.rates[i].flags = final_rate_flags;
  
@@ -289,7 +289,7 @@
  	return true;
  }
  
-@@ -1467,11 +1593,13 @@ static bool mt7615_mac_add_txs_skb(struc
+@@ -1483,11 +1609,13 @@ static bool mt7615_mac_add_txs_skb(struc
  	mt76_tx_status_lock(mdev, &list);
  	skb = mt76_tx_status_skb_get(mdev, &sta->wcid, pid, &list);
  	if (skb) {
@@ -308,7 +308,7 @@
  		}
  
  		mt76_tx_status_skb_done(mdev, skb, &list);
-@@ -1484,6 +1612,8 @@ static bool mt7615_mac_add_txs_skb(struc
+@@ -1500,6 +1628,8 @@ static bool mt7615_mac_add_txs_skb(struc
  static void mt7615_mac_add_txs(struct mt7615_dev *dev, void *data)
  {
  	struct ieee80211_tx_info info = {};
@@ -317,7 +317,7 @@
  	struct ieee80211_sta *sta = NULL;
  	struct mt7615_sta *msta = NULL;
  	struct mt76_wcid *wcid;
-@@ -1523,9 +1653,12 @@ static void mt7615_mac_add_txs(struct mt
+@@ -1539,9 +1669,12 @@ static void mt7615_mac_add_txs(struct mt
  	if (wcid->phy_idx && dev->mt76.phys[MT_BAND1])
  		mphy = dev->mt76.phys[MT_BAND1];
  
@@ -364,7 +364,7 @@
  mt7615_force_rate_retry_set(void *data, u64 val)
  {
  	struct mt7615_dev *dev = data;
-@@ -613,6 +636,7 @@ int mt7615_init_debugfs(struct mt7615_de
+@@ -620,6 +643,7 @@ int mt7615_init_debugfs(struct mt7615_de
  	debugfs_create_file("ampdu_stat", 0400, dir, dev, &mt7615_ampdu_stat_fops);
  	debugfs_create_file("scs", 0600, dir, dev, &fops_scs);
  	debugfs_create_file("tpc", 0600, dir, dev, &fops_tpc);
@@ -383,7 +383,7 @@
  };
  
  struct mt7615_rate_desc {
-@@ -169,6 +171,7 @@ struct mt7615_phy {
+@@ -170,6 +172,7 @@ struct mt7615_phy {
  
  	bool scs_en;
  	bool tpc_en;

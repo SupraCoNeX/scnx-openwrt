@@ -54,7 +54,7 @@ Signed-off-by: Thomas Huehn <thomas.huehn@hs-nordhausen.de>
  mt7615_pm_set(void *data, u64 val)
  {
  	struct mt7615_dev *dev = data;
-@@ -559,6 +586,7 @@ int mt7615_init_debugfs(struct mt7615_de
+@@ -566,6 +593,7 @@ int mt7615_init_debugfs(struct mt7615_de
  					    mt76_queues_read);
  	debugfs_create_devm_seqfile(dev->mt76.dev, "acq", dir,
  				    mt7615_queues_acq);
@@ -64,7 +64,7 @@ Signed-off-by: Thomas Huehn <thomas.huehn@hs-nordhausen.de>
  	debugfs_create_file("dbdc", 0600, dir, dev, &fops_dbdc);
 --- a/mt7615/mac.c
 +++ b/mt7615/mac.c
-@@ -994,6 +994,9 @@ mt7615_mac_update_rate_desc(struct mt761
+@@ -1010,6 +1010,9 @@ mt7615_mac_update_rate_desc(struct mt761
  		if ((ref->flags ^ rates[i].flags) & IEEE80211_TX_RC_SHORT_GI)
  			rates[i].flags ^= IEEE80211_TX_RC_SHORT_GI;
  
@@ -76,7 +76,7 @@ Signed-off-by: Thomas Huehn <thomas.huehn@hs-nordhausen.de>
  				continue;
 --- a/mt7615/mt7615.h
 +++ b/mt7615/mt7615.h
-@@ -261,6 +261,8 @@ struct mt7615_dev {
+@@ -262,6 +262,8 @@ struct mt7615_dev {
  	wait_queue_head_t reset_wait;
  	u32 reset_state;
  

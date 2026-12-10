@@ -1,6 +1,6 @@
 --- a/mt7615/mac.c
 +++ b/mt7615/mac.c
-@@ -725,6 +725,8 @@ int mt7615_mac_write_txwi(struct mt7615_
+@@ -736,6 +736,8 @@ int mt7615_mac_write_txwi(struct mt7615_
  	__le16 fc = hdr->frame_control;
  	int tx_count = 8;
  	u16 seqno = 0;
@@ -9,7 +9,7 @@
  
  	if (vif) {
  		struct mt76_vif_link *mvif = (struct mt76_vif_link *)vif->drv_priv;
-@@ -737,6 +739,7 @@ int mt7615_mac_write_txwi(struct mt7615_
+@@ -748,6 +750,7 @@ int mt7615_mac_write_txwi(struct mt7615_
  		struct mt7615_sta *msta = (struct mt7615_sta *)sta->drv_priv;
  
  		tx_count = msta->rate_count;
@@ -17,7 +17,7 @@
  	}
  
  	if (phy_idx && dev->mt76.phys[MT_BAND1])
-@@ -787,6 +790,15 @@ int mt7615_mac_write_txwi(struct mt7615_
+@@ -798,6 +801,15 @@ int mt7615_mac_write_txwi(struct mt7615_
  	} else {
  		txwi[3] = 0;
  	}
@@ -35,7 +35,7 @@
  	if (!(info->flags & IEEE80211_TX_CTL_AMPDU))
 --- a/mt7615/main.c
 +++ b/mt7615/main.c
-@@ -722,6 +722,9 @@ static void mt7615_sta_rate_tbl_update(s
+@@ -753,6 +753,9 @@ static void mt7615_sta_rate_tbl_update(s
  		msta->rates[i].count = sta_rates->rate[i].count;
  		msta->rates[i].flags = sta_rates->rate[i].flags;
  
@@ -55,7 +55,7 @@
  
  	struct mt7615_rate_set rateset[2];
  	u32 rate_set_tsf;
-@@ -167,6 +168,7 @@ struct mt7615_phy {
+@@ -168,6 +169,7 @@ struct mt7615_phy {
  	u16 noise;
  
  	bool scs_en;
@@ -95,7 +95,7 @@
  mt7615_force_rate_retry_set(void *data, u64 val)
  {
  	struct mt7615_dev *dev = data;
-@@ -589,6 +612,7 @@ int mt7615_init_debugfs(struct mt7615_de
+@@ -596,6 +619,7 @@ int mt7615_init_debugfs(struct mt7615_de
  	debugfs_create_file("force_rate_retry", 0600, dir, dev, &fops_force_rate_retry);
  	debugfs_create_file("ampdu_stat", 0400, dir, dev, &mt7615_ampdu_stat_fops);
  	debugfs_create_file("scs", 0600, dir, dev, &fops_scs);
@@ -105,7 +105,7 @@
  	debugfs_create_file("runtime-pm", 0600, dir, dev, &fops_pm);
 --- a/mt7615/init.c
 +++ b/mt7615/init.c
-@@ -355,6 +355,13 @@ mt7615_regd_notifier(struct wiphy *wiphy
+@@ -362,6 +362,13 @@ mt7615_regd_notifier(struct wiphy *wiphy
  	mt7615_mutex_release(dev);
  }
  
@@ -119,7 +119,7 @@
  static void
  mt7615_init_wiphy(struct ieee80211_hw *hw)
  {
-@@ -404,6 +411,10 @@ mt7615_init_wiphy(struct ieee80211_hw *h
+@@ -411,6 +418,10 @@ mt7615_init_wiphy(struct ieee80211_hw *h
  	ieee80211_hw_set(hw, WANT_MONITOR_VIF);
  	ieee80211_hw_set(hw, SUPPORTS_RX_DECAP_OFFLOAD);
  	ieee80211_hw_set(hw, SUPPORTS_VHT_EXT_NSS_BW);
