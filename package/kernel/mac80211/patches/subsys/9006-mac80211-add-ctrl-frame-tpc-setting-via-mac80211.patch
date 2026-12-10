@@ -1,6 +1,6 @@
 --- a/include/net/mac80211.h
 +++ b/include/net/mac80211.h
-@@ -4160,18 +4160,27 @@ struct ieee80211_prep_tx_info {
+@@ -4250,18 +4250,27 @@ struct ieee80211_flow_stats {
   * and the driver ops get_feature_state and set_feature_state to dynamically
   * control the state of a particular feature at runtime.
   *
